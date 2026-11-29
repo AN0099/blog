@@ -38,7 +38,7 @@ SITE_DIR=${SITE_DIR:-$top}
 # The theme is never edited and only moves on purpose. Updating it means
 # moving the submodule and this pin in the same commit (see README.md).
 THEME_PATH=themes/hugo-bearblog
-THEME_PIN=efc24bc5e95f0ccb88051e1a7d95e8a1404e953e
+THEME_PIN=9538d3418914b2a834e0a93c588a26590d6b9ffa
 
 say() { echo "gates: $*"; }
 err() { echo "gates: $*" >&2; }
