@@ -145,6 +145,17 @@ expect fail "unreachable release refused" -- env HUGO_VERSION=0.0.1 HUGO_RELEASE
 echo "0000000000000000000000000000000000000000000000000000000000000000  some-other-asset.tar.gz" >"$rel/hugo_0.0.1_checksums.txt"
 expect fail "asset missing from the checksums refused" -- fake unlisted
 if [ -e "$work/cache-unlisted/hugo" ]; then bad "unlisted binary was unpacked"; else ok "unlisted binary not unpacked"; fi
+# The pin itself comes from netlify.toml when HUGO_VERSION is not in the
+# environment: a copy of the gate beside its own netlify.toml shows both ends.
+pr=$work/pin-repo
+mkdir -p "$pr/scripts"
+cp "$gates" "$pr/scripts/gates.sh"
+printf '[build]\n  publish = "public"\n' >"$pr/netlify.toml"
+expect fail "netlify.toml without HUGO_VERSION refused" -- env -u HUGO_VERSION "$pr/scripts/gates.sh" ensure-hugo
+printf '[build.environment]\n  HUGO_VERSION = "0.0.1"\n' >"$pr/netlify.toml"
+(cd "$rel" && sha256sum "$asset") >"$rel/hugo_0.0.1_checksums.txt"
+expect pass "pin read from netlify.toml installs that version" -- env -u HUGO_VERSION HUGO_RELEASES_URL="file://$work/rel" HUGO_CACHE="$work/cache-toml" "$pr/scripts/gates.sh" ensure-hugo
+if [ -x "$work/cache-toml/hugo" ]; then ok "netlify.toml pin unpacked into cache"; else bad "netlify.toml pin not installed"; fi
 
 echo "suite: gate dispatcher"
 expect fail "unknown gate refused" -- "$gates" no-such-gate
